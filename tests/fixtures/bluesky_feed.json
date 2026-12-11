@@ -1,0 +1,65 @@
+{
+  "feed": [
+    {
+      "post": {
+        "uri": "at://did:plc:aaaa1111/app.bsky.feed.post/3kfirst",
+        "cid": "cid1",
+        "author": {"did": "did:plc:aaaa1111", "handle": "example-news.test"},
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "text": "Zephyr 7 now targets March 5, per Acme Launch.",
+          "createdAt": "2026-12-09T08:00:00.000Z"
+        },
+        "indexedAt": "2026-12-09T08:00:01.000Z"
+      }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:bbbb2222/app.bsky.feed.post/3koriginal",
+        "cid": "cid2",
+        "author": {"did": "did:plc:bbbb2222", "handle": "acme-launch.test"},
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "text": "Static fire done. Zephyr 7 is set for March 5.",
+          "createdAt": "2026-12-09T09:00:00.000Z"
+        },
+        "indexedAt": "2026-12-09T09:00:01.000Z"
+      },
+      "reason": {
+        "$type": "app.bsky.feed.defs#reasonRepost",
+        "by": {"did": "did:plc:aaaa1111", "handle": "example-news.test"},
+        "indexedAt": "2026-12-09T09:30:00.000Z"
+      }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:aaaa1111/app.bsky.feed.post/3kquote",
+        "cid": "cid3",
+        "author": {"did": "did:plc:aaaa1111", "handle": "example-news.test"},
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "text": "Big news for the schedule.",
+          "createdAt": "2026-12-09T10:00:00.000Z",
+          "embed": {
+            "$type": "app.bsky.embed.record",
+            "record": {"uri": "at://did:plc:bbbb2222/app.bsky.feed.post/3koriginal", "cid": "cid2"}
+          }
+        },
+        "indexedAt": "2026-12-09T10:00:01.000Z"
+      }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:aaaa1111/app.bsky.feed.post/3kold",
+        "cid": "cid4",
+        "author": {"did": "did:plc:aaaa1111", "handle": "example-news.test"},
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "text": "An older invented post.",
+          "createdAt": "2026-11-02T08:00:00.000Z"
+        },
+        "indexedAt": "2026-11-02T08:00:01.000Z"
+      }
+    }
+  ]
+}

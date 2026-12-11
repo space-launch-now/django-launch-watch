@@ -28,11 +28,18 @@ class TavilySource(HttpSource):
         self._auth = f"Bearer {api_key}"
         self.max_results = max_results
         self.searches_used = 0
+        self._stop_at: int | None = None  # searches_used may not pass this
+
+    def set_budget(self, remaining: float) -> None:
+        """Called by `collect`: no more than `remaining` searches in this run."""
+        self._stop_at = self.searches_used + int(remaining) if remaining != float("inf") else None
 
     def fetch(self, since: datetime, plan: FetchPlan) -> list[Hit]:
         seen: set[str] = set()
         hits: list[Hit] = []
         for query in plan.queries.get("search") or []:
+            if self._stop_at is not None and self.searches_used >= self._stop_at:
+                break
             self.searches_used += 1  # a refused call still counts: it may have been billed
             data = self._post(
                 URL,

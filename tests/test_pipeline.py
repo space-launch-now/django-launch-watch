@@ -250,3 +250,61 @@ def test_read_hits_with_a_precision_map(on, settings):
     result, _ = run([h], {h.url: reading(quote=QUOTE)}, [launch(net_precision="DY")])
     assert result.findings[0].precision == "DY"
     assert result.findings[0].held_precision == "DY"
+
+
+def _new(vehicle, payload, quote, text):
+    h = hit(url=f"https://news.example.com/{abs(hash(quote))}", text=text)
+    r = reading(
+        launch_key=None,
+        is_new_launch=True,
+        found_net=datetime(2027, 4, 12),
+        quote=quote,
+        vehicle=vehicle,
+        payload=payload,
+    )
+    return h, r
+
+
+def test_two_new_launches_on_one_day_are_two_findings(on):
+    a = _new(
+        "Vega Nine",
+        "Orchid",
+        "Vega Nine flies Orchid on April 12",
+        "Vega Nine flies Orchid on April 12.",
+    )
+    b = _new("Lark 3", "Tern", "Lark 3 flies Tern on April 12", "Lark 3 flies Tern on April 12.")
+    result, _ = run([a[0], b[0]], {a[0].url: a[1], b[0].url: b[1]})
+    assert len(result.findings) == 2
+    assert len({f.subject_key for f in result.findings}) == 2
+
+
+def test_two_new_launches_with_no_vehicle_or_payload_use_the_quote(on):
+    a = _new(
+        "",
+        "",
+        "debut the Orchid probe on April 12",
+        "A rocket will debut the Orchid probe on April 12.",
+    )
+    b = _new(
+        "", "", "debut the Tern probe on April 12", "Another will debut the Tern probe on April 12."
+    )
+    result, _ = run([a[0], b[0]], {a[0].url: a[1], b[0].url: b[1]})
+    assert len(result.findings) == 2
+
+
+def test_same_new_launch_from_two_stories_is_one_finding(on):
+    a = _new(
+        "Vega Nine",
+        "Orchid",
+        "Vega Nine flies Orchid on April 12",
+        "Vega Nine flies Orchid on April 12.",
+    )
+    b = _new(
+        " vega nine",
+        "ORCHID",
+        "Orchid rides Vega Nine on April 12",
+        "Orchid rides Vega Nine on April 12.",
+    )
+    h2 = hit(url="https://other.example.com/x", text=b[0].text)
+    result, _ = run([a[0], h2], {a[0].url: a[1], h2.url: b[1]})
+    assert WatchFinding.objects.count() == 1

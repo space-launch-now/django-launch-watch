@@ -62,8 +62,11 @@ The host passes plain objects. The module imports nothing from the host.
 - `KnownLaunch`: key, name, aliases, net (UTC), net_precision, `last_net_change_at`,
   `last_update_at`, provider, pad and vehicle.
 - `Source`: `kind`, `story_key_of(hit)` and `fetch(since, plan)`. Shipped: `SnapiSource`,
-  `XSource`, `BlueskySource`, `TavilySource`, `FakeSource`.
-- `Reader`: `read(hit, candidates) -> Reading`. Shipped: `AnthropicReader`, `RecordedReader`.
+  `XSource`, `BlueskySource`, `TavilySource`, `FakeSource`. A source with a metered unit (X,
+  Tavily) may have `set_budget(remaining)`; `collect` calls it before `fetch` with what is left of
+  the month, and the source never reads past it.
+- `Reader`: `read(hit, candidates) -> Reading`. A `Reading` also has `vehicle` and `payload`
+  (default empty); the key of a new launch is a hash of them and the day. Shipped: `AnthropicReader`, `RecordedReader`.
 - `Notifier`: `Callable[[Card], None]`. It raises on failure. The card has `labels`
   (`alertname`, `severity=info`, `launch`, `found_net`) and `text` (at most 4096 characters; the
   quote is cut last).

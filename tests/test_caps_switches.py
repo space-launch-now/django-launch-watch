@@ -170,3 +170,70 @@ def test_charge_returns_what_is_left(settings):
     assert charge("search", 1, NOW) == 0
     assert cap_cards().count() == 1
     assert remaining("snapi", NOW) == float("inf")
+
+
+# ---- the cap is hard for the real sources ---------------------------------------------
+
+
+def test_real_x_source_never_passes_the_cap(settings):
+    from launch_watch import FetchPlan, XSource
+    from tests.stub import load, make_session
+
+    settings.LAUNCH_WATCH = {"ENABLED": True, "X_READ_CAP": 3000}
+    charge("x", 2950, NOW)
+    session, adapter = make_session()
+    adapter.queue(load("x_user"))
+    adapter.queue(load("x_tweets"))  # 4 posts
+    source = XSource("t", session)
+    one = {"x": FetchPlan(since=dt(2020, 1, 1), queries={"x": ["acme"]})}
+    collect([source], one, NOW)
+    assert int(adapter.query(1)["max_results"]) == 50  # the page is the budget, not 100
+    assert source.reads_used == 4
+    assert remaining("x", NOW) == 46
+
+    # 2,998 used: 2 left, under the API minimum of 5, so no request at all.
+    charge("x", 2998 - 2954, NOW)
+    assert remaining("x", NOW) == 2
+    session, adapter = make_session()
+    source = XSource("t", session)
+    collect([source], one, NOW)
+    assert adapter.requests == [] and source.reads_used == 0
+    assert used_total("x") == 2998
+
+
+def test_real_x_source_with_no_budget_makes_no_request_and_one_cap_card(settings):
+    from launch_watch import XSource
+    from tests.stub import make_session
+
+    settings.LAUNCH_WATCH = {"ENABLED": True, "X_READ_CAP": 3000}
+    charge("x", 3000, NOW)
+    session, adapter = make_session()
+    source = XSource("t", session)
+    for _ in range(2):
+        assert collect([source], plan_for("x"), NOW).skipped == {"x": "capped"}
+    assert adapter.requests == []
+    assert cap_cards("x").count() == 1
+
+
+def test_real_tavily_source_stops_at_the_remaining_searches(settings):
+    from launch_watch import FetchPlan, TavilySource
+    from tests.stub import load, make_session
+
+    settings.LAUNCH_WATCH = {"ENABLED": True, "SEARCH_CAP": 10}
+    charge("search", 8, NOW)
+    session, adapter = make_session()
+    adapter.queue(load("tavily_results"))
+    adapter.queue(load("tavily_results"))
+    source = TavilySource("k", session)
+    plans = {"search": FetchPlan(since=dt(2020, 1, 1), queries={"search": ["a", "b", "c", "d"]})}
+    collect([source], plans, NOW)
+    assert len(adapter.requests) == 2 and source.searches_used == 2
+    assert remaining("search", NOW) == 0
+    assert cap_cards("search").count() == 1
+    adapter.queue(load("tavily_results"))
+    assert collect([source], plans, NOW).skipped == {"search": "capped"}
+    assert len(adapter.requests) == 2
+
+
+def used_total(kind):
+    return WatchSpend.objects.get(source_kind=kind).units

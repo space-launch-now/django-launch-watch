@@ -45,6 +45,9 @@ class Reading:
     is_new_launch: bool
     confidence: float
     is_window: bool = False  # a NOTAM or marine warning window, not a T-0
+    # The rocket and payload the text names, for the key of a new launch (plan section 6.2).
+    vehicle: str = ""
+    payload: str = ""
 
 
 @dataclass(frozen=True)

@@ -34,6 +34,8 @@ Reply with one JSON object and nothing else, with these keys:
 - "quote": the exact words from the text that give the date. Copy them; do not reword.
 - "is_new_launch": true only if the text names a rocket, a payload and a date and no candidate
   fits.
+- "vehicle": the rocket the text names (for example "Falcon 9"), or "" if it names none.
+- "payload": the payload or mission the text names, or "" if it names none.
 - "window": true if the date is the start of a NOTAM or marine warning window, not a launch time.
 - "confidence": a number from 0 to 1.
 
@@ -118,9 +120,16 @@ class AnthropicReader:
                 is_new_launch=data.get("is_new_launch") is True,
                 confidence=confidence,
                 is_window=data.get("window") is True,
+                vehicle=_clean(data.get("vehicle")),
+                payload=_clean(data.get("payload")),
             )
         except (TypeError, ValueError):
             return NONE_READING
+
+
+def _clean(value: Any) -> str:
+    """A reader string field: text only, else empty."""
+    return value.strip() if isinstance(value, str) else ""
 
 
 def _parse_net(value: Any) -> datetime | None:

@@ -17,4 +17,7 @@ First release.
 - Monthly caps for X reads, searches and model dollars, each with one card when it is reached.
 - Off switches: `ENABLED`, one `WatchSwitch` row per source, `all`, and a timed 6-hour switch when a
   source refuses us.
+- The monthly cap is hard: `collect` gives X and Tavily the month's remaining budget through
+  `set_budget`, so neither can read past it.
+- `Reading` has `vehicle` and `payload`; two new launches on one day get two findings.
 - The module never writes a NET and never creates a launch.

@@ -42,17 +42,20 @@ def source_id_of(hit: Hit) -> str:
     return (urlsplit(hit.url).hostname or "").lower().removeprefix("www.")
 
 
+def _norm(text: str) -> str:
+    return " ".join(text.lower().split())
+
+
 def new_launch_key(reading: Reading, found_net: datetime, launches: Sequence[KnownLaunch]) -> str:
-    """`new:` plus a hash of the vehicle (one we list, named in the quote) and the day."""
-    quote = reading.quote
-    vehicles = sorted(
-        {
-            v.vehicle.strip().lower()
-            for v in launches
-            if v.vehicle.strip() and v.vehicle.strip().lower() in quote.lower()
-        }
-    )
-    basis = f"{','.join(vehicles)}|{found_net:%Y-%m-%d}"
+    """`new:` plus a hash of the vehicle, the payload and the day (plan section 6.2).
+
+    The reader gives the vehicle and payload. With neither, the quote stands in, so two
+    different new launches on one day never share a key. `launches` is kept for the callers.
+    """
+    vehicle, payload = _norm(reading.vehicle), _norm(reading.payload)
+    if not vehicle and not payload:
+        vehicle = _norm(reading.quote)
+    basis = f"{vehicle}|{payload}|{found_net:%Y-%m-%d}"
     return "new:" + hashlib.sha1(basis.encode()).hexdigest()[:16]  # noqa: S324 - not security
 
 

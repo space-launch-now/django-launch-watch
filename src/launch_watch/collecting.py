@@ -11,7 +11,7 @@ from .cards import write_system_finding
 from .matching import candidates_for
 from .models import WatchRun
 from .sources import SourceBlocked, SourceError
-from .spend import COUNTER_ATTRS, charge, is_capped
+from .spend import COUNTER_ATTRS, charge, is_capped, remaining
 from .switches import disable, source_enabled
 from .types import FetchPlan, Hit, KnownLaunch, Source
 
@@ -87,6 +87,7 @@ def collect(
             continue
         counter = COUNTER_ATTRS.get(kind)
         before = getattr(source, counter, 0) if counter else 0
+        _give_budget(source, kind, now)
         try:
             hits = list(source.fetch(source_plan.since, source_plan))
         except SourceBlocked as exc:
@@ -114,6 +115,18 @@ def collect(
         else:
             result.copies.setdefault(kept.url, []).append(hit)
     return result
+
+
+def _give_budget(source, kind: str, now: datetime) -> None:
+    """Give a metered source its month's remaining budget, in its own unit (the cap is hard)."""
+    set_budget = getattr(source, "set_budget", None)
+    if set_budget is None or kind not in COUNTER_ATTRS:
+        return
+    left = remaining(kind, now)
+    if kind == "search":
+        credit = conf.get("PRICES")["search_credit"]
+        left = left / credit if credit > 0 else left
+    set_budget(left)
 
 
 def _charge_used(source, kind: str, counter: str | None, before: int, now: datetime) -> None:

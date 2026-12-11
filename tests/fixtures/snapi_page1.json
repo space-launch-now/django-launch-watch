@@ -1,0 +1,27 @@
+{
+  "count": 3,
+  "next": "https://api.spaceflightnewsapi.net/v4/articles/?limit=25&offset=25&published_at_gte=2026-12-01T00%3A00%3A00%2B00%3A00",
+  "previous": null,
+  "results": [
+    {
+      "id": 9001,
+      "title": "Condor 2 rocket slips to March 5",
+      "url": "https://news.example-space.test/2026/12/condor-2-slips/?utm_source=feed",
+      "news_site": "Example Space News",
+      "summary": "Acme Launch says the Zephyr 7 mission now targets March 5.",
+      "published_at": "2026-12-08T10:00:00Z",
+      "launches": [{"launch_id": "11111111-aaaa-bbbb-cccc-000000000001", "provider": "Launch Library 2"}],
+      "events": []
+    },
+    {
+      "id": 9002,
+      "title": "Old story about a test stand",
+      "url": "https://news.example-space.test/2026/11/test-stand",
+      "news_site": "Example Space News",
+      "summary": "Invented text about a test stand.",
+      "published_at": "2026-11-20T10:00:00Z",
+      "launches": [],
+      "events": []
+    }
+  ]
+}

@@ -7,6 +7,7 @@ Models are not imported here (Django needs the app registry first). Use
 from . import conf
 from .compare import compare
 from .matching import MatchResult, candidates_for, match_existing_vehicle
+from .readers import AnthropicReader, RecordedReader
 from .rules import (
     coarser_of,
     host_precision,
@@ -20,9 +21,27 @@ from .rules import (
     truncate_net,
     window_start,
 )
+from .sources import (
+    BlueskySource,
+    FakeSource,
+    SnapiSource,
+    SourceBlocked,
+    SourceError,
+    TavilySource,
+    XSource,
+)
 from .types import Card, FetchPlan, Hit, KnownLaunch, Notifier, Reader, Reading, Source
 
 __all__ = [
+    "AnthropicReader",
+    "BlueskySource",
+    "FakeSource",
+    "RecordedReader",
+    "SnapiSource",
+    "SourceBlocked",
+    "SourceError",
+    "TavilySource",
+    "XSource",
     "Card",
     "FetchPlan",
     "Hit",

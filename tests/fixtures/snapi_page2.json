@@ -1,0 +1,17 @@
+{
+  "count": 3,
+  "next": null,
+  "previous": "https://api.spaceflightnewsapi.net/v4/articles/?limit=25",
+  "results": [
+    {
+      "id": 9003,
+      "title": "Condor 2 Rocket Slips to March 5!",
+      "url": "https://reprint.example-wire.test/space/condor-2-slips-march-5",
+      "news_site": "Example Wire",
+      "summary": "A reprint of the same story.",
+      "published_at": "2026-12-08T12:30:00Z",
+      "launches": [],
+      "events": []
+    }
+  ]
+}

@@ -53,9 +53,7 @@ def test_copies_of_one_story_count_once(on):
     assert [h.url for h in collected.hits] == [a.url]  # the first by time
     assert [h.url for h in collected.copies[a.url]] == [b.url]
 
-    result, reader = run(
-        collected.hits, {a.url: reading(quote=QUOTE)}, **collected.read_kwargs()
-    )
+    result, reader = run(collected.hits, {a.url: reading(quote=QUOTE)}, **collected.read_kwargs())
     assert len(reader.calls) == 1
     assert WatchFinding.objects.count() == 1
     finding = result.findings[0]
@@ -118,9 +116,7 @@ def test_window_becomes_its_start_at_hour_precision(on):
 
 def test_coarser_find_is_a_dropped_no_change_finding(on):
     h = hit(text="Zephyr 7 is planned for March.")
-    r = reading(
-        found_net=datetime(2027, 3, 1), precision="month", quote="planned for March"
-    )
+    r = reading(found_net=datetime(2027, 3, 1), precision="month", quote="planned for March")
     result, _ = run([h], {h.url: r}, [launch(net=dt(2027, 3, 3), net_precision="day")])
     finding = result.findings[0]
     assert finding.state == "dropped"

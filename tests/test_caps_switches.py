@@ -170,4 +170,3 @@ def test_charge_returns_what_is_left(settings):
     assert charge("search", 1, NOW) == 0
     assert cap_cards().count() == 1
     assert remaining("snapi", NOW) == float("inf")
-

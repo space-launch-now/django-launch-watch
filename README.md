@@ -117,7 +117,8 @@ never reads a secret store.
 
 - **Caps** are per calendar month (UTC): X reads, searches, model dollars. At a cap the source
   stops for the month and one card says so. The card is a row with subject `cap:<kind>:<YYYY-MM>`,
-  so a second write cannot happen. At the search cap, `plan_fetches` drops new-launch hunts first,
+  so a second write cannot happen. With fewer than 5 X reads left, X makes no request and writes no
+  cap card (the API page minimum is 5). At the search cap, `plan_fetches` drops new-launch hunts first,
   then checks beyond 90 days, then checks of 31 to 90 days. Checks inside 30 days are kept.
 - **Switches:** `ENABLED=False` stops everything. `disable("x", reason, by, now)` stops one source
   and `disable("all", ...)` stops all. `enable(key, now)` turns them on again.

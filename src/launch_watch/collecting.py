@@ -6,10 +6,9 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
-from . import conf, rules
-from .cards import write_system_finding
+from . import conf, keys, rules
 from .matching import candidates_for
-from .models import WatchRun
+from .models import WatchFinding, WatchRun
 from .sources import SourceBlocked, SourceError
 from .spend import COUNTER_ATTRS, charge, is_capped, remaining
 from .switches import disable, source_enabled
@@ -44,8 +43,8 @@ def _block(kind: str, error: SourceBlocked, now: datetime) -> None:
     hours = conf.get("BLOCK_OFF_HOURS")
     until = now + timedelta(hours=hours)
     disable(kind, f"blocked: HTTP {error.status}", BOT, now, until=until)
-    write_system_finding(
-        f"off:{kind}:{now:%Y%m%d%H%M%S}",
+    WatchFinding.objects.write_system(
+        keys.off_key(kind, now),
         now,
         kind,
         f"The {kind} source refused the request (HTTP {error.status}). It is off for "

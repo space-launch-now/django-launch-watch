@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from datetime import datetime
 
-from . import rules
+from . import keys, rules
 from .cards import is_system
 from .compare import compare
 from .matching import match_existing_vehicle
@@ -17,7 +17,7 @@ from .types import KnownLaunch, Reading
 def _held(
     finding: WatchFinding, by_key: dict[str, KnownLaunch], launches: list[KnownLaunch]
 ) -> bool:
-    if finding.subject_key.startswith("new:"):
+    if keys.is_new_key(finding.subject_key):
         # The host may have listed the launch while the finding waited.
         reading = Reading(
             launch_key=None,

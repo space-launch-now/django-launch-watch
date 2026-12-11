@@ -13,6 +13,8 @@ from typing import Any
 import requests
 
 from .. import conf
+from ..rules import normalise_url
+from ..types import Hit
 
 USER_AGENT = "django-launch-watch"
 BLOCK_STATUSES = frozenset({401, 403, 429})
@@ -41,6 +43,15 @@ class HttpSource:
     def __init__(self, session: requests.Session | None = None, *, timeout: float | None = None):
         self.session = session or requests.Session()
         self.timeout = conf.get("REQUEST_TIMEOUT") if timeout is None else timeout
+        self._stop_at: int | None = None  # the used counter may not pass this (the month's budget)
+
+    # The name of the counter the budget limits; a source with a budget sets it.
+    counter = ""
+
+    def set_budget(self, remaining: float) -> None:
+        """Called by `collect`: no more than `remaining` units in this run."""
+        used = getattr(self, self.counter, 0)
+        self._stop_at = used + int(remaining) if remaining != float("inf") else None
 
     def _request(
         self,
@@ -70,6 +81,11 @@ class HttpSource:
             if _CAPTCHA.search(response.text or ""):
                 raise SourceBlocked(self.kind, response.status_code, url) from exc
             raise SourceError(f"{self.kind}: reply is not JSON: {url}") from exc
+
+    def story_key_of(self, hit: Hit) -> str:
+        """Key for one story: the title key, or the normalised URL when there is no title."""
+        title = hit.hints.get("title")
+        return title_key(title) if title else normalise_url(hit.url)
 
     def _get(self, url: str, **kwargs: Any) -> Any:
         return self._request("GET", url, **kwargs)

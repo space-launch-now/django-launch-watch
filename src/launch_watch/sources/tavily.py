@@ -6,9 +6,9 @@ from datetime import datetime
 
 import requests
 
-from ..rules import normalise_url, source_type_of
+from ..rules import source_type_of
 from ..types import FetchPlan, Hit
-from .base import HttpSource, parse_time, title_key
+from .base import HttpSource, parse_time
 
 URL = "https://api.tavily.com/search"
 
@@ -28,11 +28,8 @@ class TavilySource(HttpSource):
         self._auth = f"Bearer {api_key}"
         self.max_results = max_results
         self.searches_used = 0
-        self._stop_at: int | None = None  # searches_used may not pass this
 
-    def set_budget(self, remaining: float) -> None:
-        """Called by `collect`: no more than `remaining` searches in this run."""
-        self._stop_at = self.searches_used + int(remaining) if remaining != float("inf") else None
+    counter = "searches_used"
 
     def fetch(self, since: datetime, plan: FetchPlan) -> list[Hit]:
         seen: set[str] = set()
@@ -71,7 +68,3 @@ class TavilySource(HttpSource):
                     )
                 )
         return hits
-
-    def story_key_of(self, hit: Hit) -> str:
-        title = hit.hints.get("title")
-        return title_key(title) if title else normalise_url(hit.url)

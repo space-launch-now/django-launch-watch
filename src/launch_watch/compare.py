@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from . import rules
+from . import keys, rules
 from .types import KnownLaunch, Reading
 
 
@@ -20,7 +20,7 @@ def _subject(item: Any) -> tuple[datetime | None, str, bool]:
                 raise ValueError("found_net has no usable zone at minute or hour precision")
         return found, rules.host_precision(item.precision), is_new
     # A WatchFinding, or anything with found_net, precision (host value) and subject_key.
-    return item.found_net, item.precision, str(item.subject_key).startswith("new:")
+    return item.found_net, item.precision, keys.is_new_key(item.subject_key)
 
 
 def compare(item: Any, launch: KnownLaunch | None) -> str:

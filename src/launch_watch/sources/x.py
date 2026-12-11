@@ -35,11 +35,8 @@ class XSource(HttpSource):
         self._bearer = f"Bearer {bearer_token}"
         self.max_reads = conf.get("X_READ_CAP") if max_reads is None else max_reads
         self.reads_used = 0
-        self._stop_at: int | None = None  # reads_used may not pass this (the month's budget)
 
-    def set_budget(self, remaining: float) -> None:
-        """Called by `collect`: no more than `remaining` reads in this run."""
-        self._stop_at = self.reads_used + int(remaining) if remaining != float("inf") else None
+    counter = "reads_used"
 
     def fetch(self, since: datetime, plan: FetchPlan) -> list[Hit]:
         handles = plan.queries.get("x") or conf.get("X_ACCOUNTS")

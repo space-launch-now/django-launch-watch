@@ -1,6 +1,8 @@
 from django.db import models
 from django.utils import timezone
 
+from . import conf
+
 
 class WatchFindingQuerySet(models.QuerySet):
     def claim_card(self, finding_id: int, now) -> bool:
@@ -12,6 +14,28 @@ class WatchFindingQuerySet(models.QuerySet):
             card_claimed_at=now
         )
         return changed == 1
+
+    def write_system(self, subject_key: str, found_net, source_kind: str, text: str, now) -> bool:
+        """Write a cap or source-off card row once. True if this call wrote it.
+
+        The unique (subject_key, found_net) pair makes a second call do nothing. The row goes out
+        through the same claim and send path as every other card.
+        """
+        _, created = self.get_or_create(
+            subject_key=subject_key,
+            found_net=found_net,
+            defaults={
+                "precision": "month",
+                "quote": text,
+                "url": "",
+                "source_kind": source_kind,
+                "source_type": "system",
+                "first_seen_at": now,
+                "state": self.model.State.PENDING,
+                "mode": conf.get("MODE"),
+            },
+        )
+        return created
 
 
 class WatchFinding(models.Model):

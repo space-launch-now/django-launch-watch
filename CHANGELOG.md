@@ -20,4 +20,6 @@ First release.
 - The monthly cap is hard: `collect` gives X and Tavily the month's remaining budget through
   `set_budget`, so neither can read past it.
 - `Reading` has `vehicle` and `payload`; two new launches on one day get two findings.
+- With fewer than 5 X reads left, X makes no request and writes no cap card (the API page
+  minimum is 5).
 - The module never writes a NET and never creates a launch.

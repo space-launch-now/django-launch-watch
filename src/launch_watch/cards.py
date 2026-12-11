@@ -4,14 +4,13 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from . import conf, rules
+from . import conf, keys, rules
 from .models import WatchFinding
 from .scoring import source_is_poor
 from .switches import is_running
 from .types import Card, Notifier
 
 DISCORD_LIMIT = 4096
-SYSTEM_PREFIXES = ("cap:", "off:")
 ALERTNAMES = {
     "net_change": "SLNLaunchWatchNetChange",
     "new_launch": "SLNLaunchWatchNewLaunch",
@@ -23,43 +22,18 @@ _TYPE_ORDER = {"first_party": 0, "second_party": 1, "community": 2}
 
 
 def is_system(finding: WatchFinding) -> bool:
-    return finding.subject_key.startswith(SYSTEM_PREFIXES)
+    return keys.is_system_key(finding.subject_key)
 
 
 def card_kind(finding: WatchFinding) -> str:
     key = finding.subject_key
-    if key.startswith("cap:"):
+    if keys.is_cap_key(key):
         return "cap"
-    if key.startswith("off:"):
+    if keys.is_off_key(key):
         return "source_off"
-    if key.startswith("new:"):
+    if keys.is_new_key(key):
         return "new_launch"
     return "net_change"
-
-
-def write_system_finding(
-    subject_key: str, found_net: datetime, source_kind: str, text: str, now: datetime
-) -> bool:
-    """Write a cap or source-off card row once. True if this call wrote it.
-
-    The unique (subject_key, found_net) pair makes a second call do nothing. The row goes out
-    through the same claim and send path as every other card.
-    """
-    _, created = WatchFinding.objects.get_or_create(
-        subject_key=subject_key,
-        found_net=found_net,
-        defaults={
-            "precision": "month",
-            "quote": text,
-            "url": "",
-            "source_kind": source_kind,
-            "source_type": "system",
-            "first_seen_at": now,
-            "state": WatchFinding.State.PENDING,
-            "mode": conf.get("MODE"),
-        },
-    )
-    return created
 
 
 # ---- text --------------------------------------------------------------------------------

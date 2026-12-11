@@ -7,9 +7,8 @@ from datetime import UTC, date, datetime
 
 from django.db.models import F
 
-from . import conf
-from .cards import write_system_finding
-from .models import WatchSpend
+from . import conf, keys
+from .models import WatchFinding, WatchSpend
 
 CAP_SETTINGS = {"x": "X_READ_CAP", "search": "SEARCH_CAP", "model": "MODEL_CAP_USD"}
 UNITS = {"x": "post reads", "search": "searches", "model": "model dollars"}
@@ -46,8 +45,8 @@ def ensure_cap_card(kind: str, now: datetime) -> bool:
         f"Monthly cap reached for {kind}: {used(kind, now):g} of {cap:g} {UNITS[kind]} used "
         f"in {month:%Y-%m}. Reading from {kind} stops until next month."
     )
-    return write_system_finding(
-        f"cap:{kind}:{month:%Y-%m}",
+    return WatchFinding.objects.write_system(
+        keys.cap_key(kind, month),
         datetime(month.year, month.month, 1, tzinfo=UTC),
         kind,
         text,

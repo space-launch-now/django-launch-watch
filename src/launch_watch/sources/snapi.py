@@ -6,9 +6,9 @@ from datetime import datetime
 
 import requests
 
-from ..rules import normalise_url, source_type_of
+from ..rules import source_type_of
 from ..types import FetchPlan, Hit
-from .base import HttpSource, parse_time, title_key
+from .base import HttpSource, parse_time
 
 BASE_URL = "https://api.spaceflightnewsapi.net/v4/articles/"
 
@@ -42,10 +42,6 @@ class SnapiSource(HttpSource):
                     hits.append(hit)
             url, params = data.get("next"), None  # the next link carries its own query
         return hits
-
-    def story_key_of(self, hit: Hit) -> str:
-        title = hit.hints.get("title")
-        return title_key(title) if title else normalise_url(hit.url)
 
     def _hit(self, article: dict) -> Hit | None:
         url = article.get("url")

@@ -49,13 +49,17 @@ def _share(score: SourceScore) -> tuple[int, float]:
     return total, (score.right / total if total else 0.0)
 
 
+def _is_poor(score: SourceScore) -> bool:
+    total, share = _share(score)
+    return total >= MIN_MARKED and share < MIN_RIGHT_SHARE
+
+
 def source_is_poor(source_id: str) -> bool:
     """True if the source is under 50% right after 10 marked cards."""
     score = SourceScore.objects.filter(source_id=source_id).first()
     if score is None:
         return False
-    total, share = _share(score)
-    return total >= MIN_MARKED and share < MIN_RIGHT_SHARE
+    return _is_poor(score)
 
 
 def rank_sources(source_ids: list[str] | None = None) -> list[str]:
@@ -68,7 +72,6 @@ def rank_sources(source_ids: list[str] | None = None) -> list[str]:
         if score is None:
             return (0, -0.5, source_id)
         total, share = _share(score)
-        poor = total >= MIN_MARKED and share < MIN_RIGHT_SHARE
-        return (1 if poor else 0, -share if total else -0.5, source_id)
+        return (1 if _is_poor(score) else 0, -share if total else -0.5, source_id)
 
     return sorted(ids, key=key)

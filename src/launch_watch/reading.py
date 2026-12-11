@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from urllib.parse import urlsplit
 
-from . import conf, rules
+from . import conf, keys, rules
 from .compare import compare
 from .matching import candidates_for, match_existing_vehicle
 from .models import WatchFinding
@@ -56,7 +56,7 @@ def new_launch_key(reading: Reading, found_net: datetime, launches: Sequence[Kno
     if not vehicle and not payload:
         vehicle = _norm(reading.quote)
     basis = f"{vehicle}|{payload}|{found_net:%Y-%m-%d}"
-    return "new:" + hashlib.sha1(basis.encode()).hexdigest()[:16]  # noqa: S324 - not security
+    return keys.new_key(hashlib.sha1(basis.encode()).hexdigest()[:16])  # noqa: S324 - not security
 
 
 def _extra(hit: Hit) -> dict[str, str]:

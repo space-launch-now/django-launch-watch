@@ -19,3 +19,10 @@ def stub():
     # make_session mounts StubAdapter, which overrides send, so the patch above
     # only catches sessions that do not use the stub.
     return make_session()
+
+
+@pytest.fixture
+def on(settings):
+    """ENABLED true, the rest at the defaults."""
+    settings.LAUNCH_WATCH = {"ENABLED": True}
+    return settings

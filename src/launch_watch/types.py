@@ -53,6 +53,8 @@ class FetchPlan:
 
     since: datetime
     queries: Mapping[str, Sequence[str]] = field(default_factory=dict, compare=False, hash=False)
+    # The cadence buckets this plan covers in full. `collect` stamps them as run.
+    buckets: Sequence[str] = field(default=(), compare=False, hash=False)
 
 
 @dataclass(frozen=True)

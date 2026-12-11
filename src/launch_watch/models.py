@@ -50,6 +50,10 @@ class WatchFinding(models.Model):
     mark = models.CharField(max_length=16, choices=Mark.choices, null=True, blank=True)  # noqa: DJ001
     marked_by = models.CharField(max_length=64, blank=True, default="")
     marked_at = models.DateTimeField(null=True, blank=True)
+    # The launch name (or the listed near miss of a possible new launch), for the card.
+    launch_name = models.CharField(max_length=255, blank=True, default="")
+    # The MODE setting when the row was written. It labels the row and changes nothing.
+    mode = models.CharField(max_length=16, blank=True, default="")
 
     objects = WatchFindingQuerySet.as_manager()
 
@@ -101,6 +105,26 @@ class WatchSwitch(models.Model):
     reason = models.CharField(max_length=255, blank=True, default="")
     set_by = models.CharField(max_length=64, blank=True, default="")
     set_at = models.DateTimeField(default=timezone.now)
+    # A timed switch: an off switch with a time here ends at that time.
+    until = models.DateTimeField(null=True, blank=True)
 
     def __str__(self) -> str:
         return f"{self.key} {'on' if self.enabled else 'off'}"
+
+
+class WatchRun(models.Model):
+    """When a source last read a bucket of launches (a distance to NET). Drives the cadence."""
+
+    source_kind = models.CharField(max_length=16)
+    bucket = models.CharField(max_length=16)
+    last_run_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source_kind", "bucket"], name="launch_watch_unique_run_bucket"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.source_kind} {self.bucket} {self.last_run_at:%Y-%m-%d %H:%M}"

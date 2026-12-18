@@ -94,11 +94,11 @@ class AnthropicReader:
             text = fenced.group(1).strip()
         try:
             data = json.loads(text)
-        except ValueError:
+        except (ValueError, RecursionError):
             start, end = text.find("{"), text.rfind("}")
             try:
                 data = json.loads(text[start : end + 1]) if 0 <= start < end else None
-            except ValueError:
+            except (ValueError, RecursionError):
                 data = None
         if not isinstance(data, dict):
             return NONE_READING
@@ -123,7 +123,7 @@ class AnthropicReader:
                 vehicle=_clean(data.get("vehicle")),
                 payload=_clean(data.get("payload")),
             )
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError, RecursionError):
             return NONE_READING
 
 

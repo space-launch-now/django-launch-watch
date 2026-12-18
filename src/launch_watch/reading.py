@@ -136,9 +136,10 @@ def read_hits(
     """Ask the reader about each hit, then check the answer in code.
 
     Drop reasons: `model_cap`, `no_date`, `no_match`, `unknown_launch`, `quote_not_in_text`,
-    `no_zone`, `stale`. A finding that agrees with the NET we hold is stored as state dropped,
-    reason `no_change`. A finding from a community source alone is stored as state dropped,
-    reason `community_lead`, and a later better source for the same change upgrades it.
+    `no_zone`, `date_out_of_range`, `stale`. A finding that agrees with the NET we hold is
+    stored as state dropped, reason `no_change`. A finding from a community source alone is
+    stored as state dropped, reason `community_lead`, and a later better source for the same
+    change upgrades it.
     `copies` and `story_keys` come from `Collected.read_kwargs()`.
     """
     result = ReadResult()
@@ -166,7 +167,11 @@ def read_hits(
         if not rules.quote_in_text(reading.quote, hit.text):
             drop(hit, "quote_not_in_text")
             continue
-        found = rules.to_utc(reading.found_net, reading.zone, reading.precision)
+        try:
+            found = rules.to_utc(reading.found_net, reading.zone, reading.precision)
+        except OverflowError:  # the zone shifts the date past either end of datetime
+            drop(hit, "date_out_of_range")
+            continue
         if found is None:
             drop(hit, "no_zone")
             continue

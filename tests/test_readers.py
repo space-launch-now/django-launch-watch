@@ -115,12 +115,17 @@ def test_very_deep_json_is_a_none_reading(reply):
     assert reader.read(HIT, [launch()]) == NONE_READING
 
 
-def test_deep_value_that_str_cannot_render_is_a_none_reading():
-    # On Linux with Python 3.14, json.loads reads some depths that str() cannot render.
-    # The limit depends on the platform, so sweep across it.
-    for depth in range(5_000, 100_001, 5_000):
-        reader, _ = reader_for('{"precision":' + '{"a":' * depth + "1" + "}" * (depth + 1))
-        assert reader.read(HIT, [launch()]) == NONE_READING
+class TooDeepToPrint:
+    def __str__(self):
+        raise RecursionError
+
+
+def test_a_value_that_str_cannot_render_is_a_none_reading(monkeypatch):
+    # Some builds (Linux, Python 3.14) parse a depth that str() cannot render. The limit
+    # differs by build, so stub the parsed value.
+    monkeypatch.setattr(json, "loads", lambda _: {"precision": TooDeepToPrint()})
+    reader, _ = reader_for("{}")
+    assert reader.read(HIT, [launch()]) == NONE_READING
 
 
 def test_recorded_reader_returns_reply_or_none_and_records():

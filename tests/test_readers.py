@@ -1,7 +1,10 @@
 import json
 from types import SimpleNamespace
 
+import pytest
+
 from launch_watch import AnthropicReader, Hit, Reading, RecordedReader
+from launch_watch.readers.recorded import NONE_READING
 from tests.factories import dt, launch
 
 HIT = Hit(
@@ -90,6 +93,39 @@ def test_window_new_launch_and_clamped_confidence():
     reading = reader.read(HIT, [launch()])
     assert reading.is_window and reading.is_new_launch
     assert reading.confidence == 1.0 and reading.zone is None
+
+
+def test_confidence_too_large_for_a_float_is_a_none_reading():
+    reader, _ = reader_for(json.dumps(GOOD | {"confidence": 10**400}))
+    assert reader.read(HIT, [launch()]) == NONE_READING
+
+
+# Deeper than any JSON decoder stack on the supported Pythons.
+DEPTH = 500_000
+DEEP_OBJECT = '{"a":' * DEPTH + "1" + "}" * DEPTH
+
+
+@pytest.mark.parametrize(
+    "reply",
+    ["[" * DEPTH + "]" * DEPTH, DEEP_OBJECT, f"Here it is: {DEEP_OBJECT} Done."],
+    ids=["array", "object", "object-in-prose"],
+)
+def test_very_deep_json_is_a_none_reading(reply):
+    reader, _ = reader_for(reply)
+    assert reader.read(HIT, [launch()]) == NONE_READING
+
+
+class TooDeepToPrint:
+    def __str__(self):
+        raise RecursionError
+
+
+def test_a_value_that_str_cannot_render_is_a_none_reading(monkeypatch):
+    # Some builds (Linux, Python 3.14) parse a depth that str() cannot render. The limit
+    # differs by build, so stub the parsed value.
+    monkeypatch.setattr(json, "loads", lambda _: {"precision": TooDeepToPrint()})
+    reader, _ = reader_for("{}")
+    assert reader.read(HIT, [launch()]) == NONE_READING
 
 
 def test_recorded_reader_returns_reply_or_none_and_records():

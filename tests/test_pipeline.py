@@ -1,6 +1,6 @@
 """collect and read_hits: the checks in code (plan sections 7 to 9)."""
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -97,6 +97,28 @@ def test_zone_missing_drops_minute_precision_but_keeps_day(on):
     result, _ = run([h1, h2], {h1.url: r1, h2.url: r2})
     assert [(d.hit.url, d.reason) for d in result.drops] == [(h1.url, "no_zone")]
     assert [f.found_net for f in result.findings] == [dt(2027, 3, 5)]
+
+
+@pytest.mark.parametrize(
+    ("found_net", "precision", "zone"),
+    [
+        (datetime(1, 1, 1), "minute", "UTC+2"),
+        (datetime(9999, 12, 31, 23), "hour", "UTC-5"),
+        (datetime(1, 1, 1, tzinfo=timezone(timedelta(hours=2))), "minute", None),
+        (datetime(9999, 12, 31, 23, tzinfo=timezone(timedelta(hours=-5))), "hour", None),
+    ],
+    ids=["naive-first", "naive-last", "aware-first", "aware-last"],
+)
+def test_a_date_out_of_range_in_utc_drops_one_hit_and_the_run_goes_on(
+    on, found_net, precision, zone
+):
+    bad = hit(url="https://news.example.com/bad", text=TEXT)
+    good = hit(url="https://news.example.com/good", text=TEXT)
+    r = reading(found_net=found_net, precision=precision, zone=zone, quote=QUOTE)
+    result, _ = run([bad, good], {bad.url: r, good.url: reading(quote=QUOTE)})
+    assert [(d.hit.url, d.reason) for d in result.drops] == [(bad.url, "date_out_of_range")]
+    assert [f.url for f in result.findings] == [good.url]
+    assert list(WatchFinding.objects.values_list("url", flat=True)) == [good.url]
 
 
 def test_window_becomes_its_start_at_hour_precision(on):
